@@ -1,0 +1,102 @@
+services:
+  terminal-vault-init:
+    image: hashicorp/vault:2.2.1
+    profiles: [terminal-setup]
+    user: "0:0"
+    network_mode: none
+    entrypoint: ["sh", "-ec"]
+    command:
+      - |
+        if [ -s /cert-source/server.key ]; then
+          cp /cert-source/server.crt /cert-source/server.key /cert-source/ca.crt /vault/tls/
+        fi
+        cp /config-source/vault.hcl /vault/tls/terminal.hcl
+        chown -R vault:vault /vault/tls /vault/data /vault/audit
+        chmod 700 /vault/tls /vault/data /vault/audit
+        chmod 600 /vault/tls/server.key /vault/tls/terminal.hcl
+        chmod 644 /vault/tls/server.crt /vault/tls/ca.crt
+        chown 65534:65534 /web-audit
+        chmod 700 /web-audit
+    volumes:
+      - ./.terminal/cert-source:/cert-source:ro
+      - ./terminal/vault.hcl:/config-source/vault.hcl:ro
+      - terminal-vault-tls:/vault/tls
+      - terminal-vault-data-recovery-e9a532a91f:/vault/data
+      - terminal-vault-audit-recovery-e9a532a91f:/vault/audit
+      - terminal-ledger-recovery-e9a532a91f:/web-audit
+  terminal-vault:
+    image: hashicorp/vault:2.2.1
+    profiles: [terminal]
+    user: vault
+    entrypoint: ["vault"]
+    command: ["server", "-config=/vault/tls/terminal.hcl"]
+    restart: unless-stopped
+    read_only: true
+    ulimits:
+      core:
+        soft: 0
+        hard: 0
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: [/tmp]
+    environment:
+      SKIP_SETCAP: "1"
+      VAULT_ADDR: https://127.0.0.1:8200
+      VAULT_CACERT: /vault/tls/ca.crt
+    volumes:
+      - ./certs/ca.crt:/vault/postgres-ca/ca.crt:ro
+      - terminal-vault-tls:/vault/tls:ro
+      - terminal-vault-data-recovery-e9a532a91f:/vault/data
+      - terminal-vault-audit-recovery-e9a532a91f:/vault/audit
+    networks: [zt]
+    healthcheck:
+      test: ["CMD", "vault", "status"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  terminal:
+    build:
+      context: .
+      dockerfile: terminal/Dockerfile
+    profiles: [terminal]
+    restart: unless-stopped
+    read_only: true
+    ulimits:
+      core:
+        soft: 0
+        hard: 0
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: [/tmp]
+    env_file: [./.terminal/web.env]
+    environment:
+      TERMINAL_VAULT_ADDR: https://terminal-vault:8200
+      TERMINAL_VAULT_CA: /vault-ca/ca.crt
+      PGHOST: postgres
+      PGDATABASE: appdb
+      PGSSLROOTCERT: /certs/ca.crt
+      TERMINAL_AUDIT_DB: /audit/events.sqlite
+      LOG_DIR: /var/log/pg
+    volumes:
+      - ./.terminal/vault-ca.crt:/vault-ca/ca.crt:ro
+      - ./certs/ca.crt:/certs/ca.crt:ro
+      - terminal-ledger-recovery-e9a532a91f:/audit
+      - pglogs:/var/log/pg:ro
+    group_add: ["999"]
+    ports: ["127.0.0.1:8080:8080"]
+    networks: [zt]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      terminal-vault:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/healthz',timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+volumes:
+  terminal-vault-tls:
+  terminal-vault-data-recovery-e9a532a91f:
+  terminal-vault-audit-recovery-e9a532a91f:
+  terminal-ledger-recovery-e9a532a91f:

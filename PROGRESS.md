@@ -49,3 +49,36 @@
 - Baseline plaintext access and deletion-with-rollback behaved as expected.
 - Fixed the form Origin check interaction by using Referrer-Policy: same-origin.
 - Some of the 38 individual scenarios remain untested; existing image findings remain open.
+
+## Business workflow demo overhaul
+- Replaced the security-test catalogue with analyst and order-manager journeys.
+- Added actual AppRole sign-in, credential issuance, verified-TLS workspaces,
+  account-filtered audit evidence, monitoring and explicit revocation proof.
+- Order changes are committed to fake lab data; demo-created rows remain.
+- Runner broker is limited to app and analyst. No admin or monitor minting.
+- Optional presentation renewal reports the actual granted lease duration.
+- Local checks accompany the update; live VM validation is pending.
+
+## Personal command centres
+- Added separate full-page analyst and order-manager command centres.
+- Added real SQL execution with Commit/Preview, bounded output and operation receipts.
+- Added explicit owned-session Reveal/Copy endpoints; default responses redact secrets.
+- Added actual AppRole sign-in, credential issuance, verified-TLS workspaces,
+  account-filtered audit evidence, monitoring and explicit revocation proof.
+- Order changes are committed to fake lab data; demo-created rows remain.
+- Runner broker is limited to app and analyst. No admin or monitor minting.
+- Optional presentation renewal reports the actual granted lease duration.
+- Local checks accompany the update; live VM validation is pending.
+
+## Security incident scenario
+- Made a staged stolen-analyst-credential incident the primary web demo.
+- Added actual captured-credential attempts, role comparison and separate expiry proof.
+- Kept identity command centres for optional technical inspection.
+- Added real SQL execution with Commit/Preview, bounded output and operation receipts.
+- Added explicit owned-session Reveal/Copy endpoints; default responses redact secrets.
+- Added actual AppRole sign-in, credential issuance, verified-TLS workspaces,
+  account-filtered audit evidence, monitoring and explicit revocation proof.
+- Order changes are committed to fake lab data; demo-created rows remain.
+- Runner broker is limited to app and analyst. No admin or monitor minting.
+- Optional presentation renewal reports the actual granted lease duration.
+- Local checks accompany the update; live VM validation is pending.

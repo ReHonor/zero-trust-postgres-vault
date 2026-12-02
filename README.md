@@ -124,15 +124,19 @@ License: [MIT](LICENSE).
 
 ## Interactive web demo
 
-Open `/demo/` using the existing dashboard login and SSH tunnel. The 38 options
-cover normal access, permission denials, identity boundaries, TLS, expiry,
-revocation, audit evidence, monitoring and the insecure baseline.
-Runs show progress, an actual outcome and evidence. Table writes are rolled
-back; audit records and sequence counters can still change.
+Run `bash scripts/run-terminal.sh` and open http://localhost:8080/ through the SSH
+tunnel. Three actual Vault userpass accounts (analyst, app, admin) authenticate
+with username/password and open a black SQL terminal. Monitor login is retired.
+Admin alone can switch between SQL terminal and Security logs, filter events and
+inspect Critical/Normal review tags with reasons. Native PostgreSQL/pgAudit
+records and application events are labelled separately. Tags are triage hints.
+Each tab has an independent login, Vault token and SQL connection. Signing out
+in one tab does not sign out the others. New, duplicated and refreshed documents
+start at login; tab titles show the current account. MFA remains inactive preview.
+See [the independent-tab guide](docs/22-independent-tabs.md) and [interface guide](docs/23-readable-interface.md).
+Terminal history retains colored prompts; Security logs uses a white workspace.
 
-    bash scripts/run-demo.sh
-    bash scripts/run-dashboard.sh
-
-The trusted startup helper configures a limited demo broker; the web services
-receive no Vault root token or Docker socket. Read [the web demo guide](docs/14-web-demo.md)
-for permissions, isolation, limitations and troubleshooting.
+See [the admin log guide](docs/21-admin-logs.md). Existing recovery-created Vault
+volume names and log history are preserved. Upgrading requires the persistent
+login Vault operator root token once, entered privately in SSH, to retire the
+old native monitor account, revoke its leases/tokens and remove its policy.

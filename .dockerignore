@@ -5,3 +5,4 @@ certs
 **/*.pyc
 work
 outputs
+.terminal/
