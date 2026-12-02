@@ -1,0 +1,6 @@
+"use strict";
+const clocks=[...document.querySelectorAll('[data-countdown]')].map(el=>({el,seconds:Number(el.dataset.countdown),start:Date.now()}));
+setInterval(()=>{for(const clock of clocks)clock.el.textContent=Math.max(0,clock.seconds-Math.floor((Date.now()-clock.start)/1000));},1000);
+async function evidence(){try{const response=await fetch('/demo/incident/evidence',{cache:'no-store'});if(!response.ok)throw Error('Evidence service unavailable');const data=await response.json();for(const role of ['analyst','app']){const target=document.getElementById(role+'-evidence'),record=data[role]||{},rows=[...(record.audit||[]),...(record.errors||[])];target.textContent=rows.length?rows.map(event=>[event.time,event.identity,event.application,event.class||event.severity,event.command||event.message,event.object,event.sql].filter(Boolean).join('\n')).join('\n\n'):(record.error||'No matching database records yet. Only actual pgAudit and PostgreSQL error records are shown.');}}catch(error){for(const target of document.querySelectorAll('[id$="-evidence"]'))target.textContent='Database evidence is temporarily unavailable. No security outcome is inferred.';}}
+document.getElementById('refresh-evidence').addEventListener('click',evidence);
+setInterval(()=>{if(!document.hidden)evidence();},5000);evidence();

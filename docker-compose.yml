@@ -192,20 +192,15 @@ services:
       LOG_DIR: /var/log/pg
       DEMO_API_KEY: ${DEMO_API_KEY:-}
       DEMO_BROKER_TOKEN: ${DEMO_BROKER_TOKEN:-}
-      DEMO_BASELINE_HOST: demo-baseline
-      DEMO_BASELINE_PASSWORD: ${DEMO_BASELINE_PASSWORD:-}
     volumes:
       - ./certs/ca.crt:/certs/ca.crt:ro
       - pglogs:/var/log/pg:ro
     networks:
       - zt
-      - demo-baseline
     depends_on:
       postgres:
         condition: service_healthy
       vault:
-        condition: service_healthy
-      demo-baseline:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/healthz',timeout=3)"]

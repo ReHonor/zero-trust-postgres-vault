@@ -3,7 +3,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY app.py demo_ui.py demo_catalog.csv ./
+COPY app.py demo_ui.py demo_catalog.csv journey.html journey.css journey.js incident.html incident.css incident.js ./
 USER nobody
 EXPOSE 8080
 # One worker: the single-use secret_id allows exactly one Vault login, so no multiple processes.
